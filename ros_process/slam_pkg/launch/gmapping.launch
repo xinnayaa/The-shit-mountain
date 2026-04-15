@@ -1,0 +1,15 @@
+<launch>
+        <include file = "$(find wpr_simulation)/launch/wpb_stage_robocup.launch"/>
+
+        <node pkg="gmapping" type = "slam_gmapping" name = "slam_gmapping">
+            <param name = "map_uptate_interval" value = "0.5"/>
+            <param name = "linearUpdate" value = "0.1"/>
+        </node>
+
+        <node pkg = "rviz" type = "rviz" name = "rviz" args = "-d $(find slam_pkg)/rviz/gmapping.rviz">
+            <env name="LIBGL_ALWAYS_SOFTWARE" value="1"/>
+        </node>
+
+        <node pkg = "wpr_simulation" type = "keyboard_vel_ctrl" name = "keyboard_vel_ctrl"/>
+
+</launch>
