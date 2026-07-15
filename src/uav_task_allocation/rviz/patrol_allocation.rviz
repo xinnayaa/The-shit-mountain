@@ -1,0 +1,96 @@
+Panels:
+  - Class: rviz/Displays
+    Help Height: 78
+    Name: Displays
+    Property Tree Widget:
+      Expanded:
+        - /Global Options1
+        - /Status1
+      Splitter Ratio: 0.5
+    Tree Height: 590
+  - Class: rviz/Views
+    Expanded:
+      - /Current View1
+    Name: Views
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Class: rviz/Grid
+      Enabled: true
+      Name: Grid
+      Plane: XY
+      Plane Cell Count: 40
+      Cell Size: 5
+      Reference Frame: map
+      Value: true
+    - Class: rviz/MarkerArray
+      Enabled: true
+      Marker Topic: /visualization_marker_array
+      Name: Allocation Markers
+      Namespaces:
+        {}
+      Queue Size: 100
+      Value: true
+    - Class: rviz/Path
+      Color: 25; 90; 255
+      Enabled: true
+      Line Style: Lines
+      Line Width: 0.08
+      Name: UAV1 Coverage
+      Topic: /uav1/coverage_path
+      Value: true
+    - Class: rviz/Path
+      Color: 255; 115; 20
+      Enabled: true
+      Line Style: Lines
+      Line Width: 0.08
+      Name: UAV2 Coverage
+      Topic: /uav2/coverage_path
+      Value: true
+    - Class: rviz/Path
+      Color: 140; 30; 230
+      Enabled: true
+      Line Style: Lines
+      Line Width: 0.08
+      Name: UAV3 Coverage
+      Topic: /uav3/coverage_path
+      Value: true
+  Enabled: true
+  Global Options:
+    Background Color: 35; 35; 35
+    Fixed Frame: map
+    Frame Rate: 30
+  Name: root
+  Tools:
+    - Class: rviz/Interact
+      Hide Inactive Objects: true
+    - Class: rviz/MoveCamera
+    - Class: rviz/Select
+    - Class: rviz/FocusCamera
+    - Class: rviz/Measure
+  Value: true
+  Views:
+    Current:
+      Class: rviz/Orbit
+      Distance: 125
+      Focal Point:
+        X: 42
+        Y: 42
+        Z: 5
+      Name: Current View
+      Pitch: 0.85
+      Target Frame: map
+      Yaw: 0.8
+    Saved: ~
+Window Geometry:
+  Displays:
+    collapsed: false
+  Height: 900
+  Hide Left Dock: false
+  Hide Right Dock: false
+  QMainWindow State: 000000ff00000000fd0000000200000000000001f4000002f4fc0200000001fb000000100044006900730070006c006100790073010000003d000002f4000000c900ffffff0000000100000100000002f4fc0200000001fb0000000a00560069006500770073000000003d000002f4000000a400ffffff00000384000002f400000004000000040000000800000008fc0000000100000002000000010000000a0054006f006f006c00730100000000ffffffff0000000000000000
+  Views:
+    collapsed: false
+  Width: 1400
+  X: 60
+  Y: 40

@@ -1,0 +1,10 @@
+std_msgs/Header header
+string uav_id
+int8 current_region
+int8 target_region
+int8 pending_region
+string state
+bool available
+bool returning
+float32 battery
+uint32 switch_count

@@ -1,0 +1,43 @@
+frame_id: map
+altitude: 10.0
+q_max: 10.0
+coverage_fraction_for_full_rate: 0.34
+default_coverage_gain: 0.22
+coverage_spacing: 8.0
+regions:
+  - id: 1
+    name: Region 1
+    center: [20.0, 20.0]
+    size: [30.0, 24.0]
+    w: 0.070
+    q0: 2.0
+    capacity: 2
+    coverage_gain: 0.23
+  - id: 2
+    name: Region 2
+    center: [70.0, 20.0]
+    size: [30.0, 24.0]
+    w: 0.070
+    q0: 2.0
+    capacity: 2
+    coverage_gain: 0.23
+  - id: 3
+    name: Region 3
+    center: [20.0, 65.0]
+    size: [30.0, 24.0]
+    w: 0.070
+    q0: 2.0
+    capacity: 2
+    coverage_gain: 0.23
+  - id: 4
+    name: Region 4
+    center: [70.0, 65.0]
+    size: [30.0, 24.0]
+    w: 0.070
+    q0: 2.0
+    capacity: 2
+    coverage_gain: 0.23
+no_fly_zones:
+  - name: central_keepout
+    center: [45.0, 42.5]
+    size: [10.0, 12.0]

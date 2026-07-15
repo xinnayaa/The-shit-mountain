@@ -1,0 +1,10 @@
+build/
+devel/
+install/
+.catkin_workspace
+.ros/
+__pycache__/
+*.pyc
+src/uav_task_allocation/results/*.csv
+src/uav_task_allocation/results/*.png
+src/uav_task_allocation/results/*.txt

@@ -1,0 +1,40 @@
+experiments:
+  uniform:
+    description: Uniform region growth rates and no external event.
+    duration: 420.0
+    log_prefix: uniform
+    events: []
+  transient_spike_region1:
+    description: Short risk spike on Region 1.
+    duration: 480.0
+    log_prefix: transient_spike_region1
+    events:
+      - type: risk_spike
+        time: 120.0
+        region: 1
+        delta_q: 4.0
+      - type: w_multiplier
+        time: 120.0
+        region: 1
+        multiplier: 2.8
+        duration: 60.0
+  permanent_growth_region1:
+    description: Permanent increase of Region 1 risk growth rate.
+    duration: 520.0
+    log_prefix: permanent_growth_region1
+    events:
+      - type: w_multiplier
+        time: 120.0
+        region: 1
+        multiplier: 2.4
+  two_uav_return:
+    description: Two UAVs return or fail mid-run.
+    duration: 500.0
+    log_prefix: two_uav_return
+    events:
+      - type: uav_return
+        time: 180.0
+        uav_id: uav2
+      - type: uav_failure
+        time: 210.0
+        uav_id: uav3

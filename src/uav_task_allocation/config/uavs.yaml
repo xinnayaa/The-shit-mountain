@@ -1,0 +1,22 @@
+frame_id: map
+altitude: 10.0
+cruise_speed: 3.0
+update_rate: 20.0
+low_battery_threshold: 0.30
+home_radius: 1.0
+waypoint_tolerance: 1.2
+battery_drain_per_meter: 0.00012
+battery_drain_per_second: 0.000015
+uavs:
+  - id: uav1
+    namespace: /uav1
+    home: [0.0, 0.0, 0.0]
+    start_delay: 0.0
+  - id: uav2
+    namespace: /uav2
+    home: [0.0, 7.0, 0.0]
+    start_delay: 2.0
+  - id: uav3
+    namespace: /uav3
+    home: [0.0, 14.0, 0.0]
+    start_delay: 4.0

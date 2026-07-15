@@ -1,0 +1,4 @@
+<launch>
+  <arg name="rviz_config" default="$(find uav_task_allocation)/rviz/patrol_allocation.rviz"/>
+  <node pkg="rviz" type="rviz" name="rviz" args="-d $(arg rviz_config)" output="screen"/>
+</launch>

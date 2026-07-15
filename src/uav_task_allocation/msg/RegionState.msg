@@ -1,0 +1,11 @@
+std_msgs/Header header
+uint8 id
+string name
+geometry_msgs/Point center
+geometry_msgs/Point[] corners
+float32 q
+float32 w
+float32 x
+uint8 assigned_count
+uint8 capacity
+bool event_active

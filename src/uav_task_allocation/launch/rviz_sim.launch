@@ -1,0 +1,63 @@
+<launch>
+  <arg name="experiment" default="uniform"/>
+  <arg name="record" default="true"/>
+  <arg name="rviz" default="true"/>
+  <arg name="duration" default="0.0"/>
+
+  <arg name="regions_config" default="$(find uav_task_allocation)/config/regions.yaml"/>
+  <arg name="uavs_config" default="$(find uav_task_allocation)/config/uavs.yaml"/>
+  <arg name="allocator_config" default="$(find uav_task_allocation)/config/allocator.yaml"/>
+  <arg name="experiments_config" default="$(find uav_task_allocation)/config/experiments.yaml"/>
+  <arg name="log_dir" default="$(find uav_task_allocation)/results"/>
+
+  <node pkg="uav_task_allocation" type="mission_manager.py" name="mission_manager" output="screen" required="true">
+    <param name="regions_config" value="$(arg regions_config)"/>
+    <param name="uavs_config" value="$(arg uavs_config)"/>
+    <param name="experiments_config" value="$(arg experiments_config)"/>
+    <param name="experiment" value="$(arg experiment)"/>
+    <param name="duration" value="$(arg duration)"/>
+    <param name="log_dir" value="$(arg log_dir)"/>
+  </node>
+
+  <node pkg="uav_task_allocation" type="task_allocator.py" name="task_allocator" output="screen">
+    <param name="regions_config" value="$(arg regions_config)"/>
+    <param name="uavs_config" value="$(arg uavs_config)"/>
+    <param name="allocator_config" value="$(arg allocator_config)"/>
+  </node>
+
+  <node pkg="uav_task_allocation" type="uav_executive.py" name="uav1_executive" output="screen">
+    <param name="uav_id" value="uav1"/>
+    <param name="regions_config" value="$(arg regions_config)"/>
+    <param name="uavs_config" value="$(arg uavs_config)"/>
+    <param name="allocator_config" value="$(arg allocator_config)"/>
+  </node>
+
+  <node pkg="uav_task_allocation" type="uav_executive.py" name="uav2_executive" output="screen">
+    <param name="uav_id" value="uav2"/>
+    <param name="regions_config" value="$(arg regions_config)"/>
+    <param name="uavs_config" value="$(arg uavs_config)"/>
+    <param name="allocator_config" value="$(arg allocator_config)"/>
+  </node>
+
+  <node pkg="uav_task_allocation" type="uav_executive.py" name="uav3_executive" output="screen">
+    <param name="uav_id" value="uav3"/>
+    <param name="regions_config" value="$(arg regions_config)"/>
+    <param name="uavs_config" value="$(arg uavs_config)"/>
+    <param name="allocator_config" value="$(arg allocator_config)"/>
+  </node>
+
+  <node pkg="uav_task_allocation" type="rviz_markers.py" name="rviz_markers" output="screen">
+    <param name="uavs_config" value="$(arg uavs_config)"/>
+  </node>
+
+  <node pkg="uav_task_allocation" type="run_experiment.py" name="experiment_recorder" output="screen" if="$(arg record)" required="true">
+    <param name="experiment" value="$(arg experiment)"/>
+    <param name="duration" value="$(arg duration)"/>
+    <param name="regions_config" value="$(arg regions_config)"/>
+    <param name="uavs_config" value="$(arg uavs_config)"/>
+    <param name="experiments_config" value="$(arg experiments_config)"/>
+    <param name="log_dir" value="$(arg log_dir)"/>
+  </node>
+
+  <include file="$(find uav_task_allocation)/launch/rviz.launch" if="$(arg rviz)"/>
+</launch>

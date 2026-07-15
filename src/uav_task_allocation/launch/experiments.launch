@@ -1,0 +1,11 @@
+<launch>
+  <arg name="experiment" default="uniform"/>
+  <arg name="rviz" default="true"/>
+  <arg name="duration" default="0.0"/>
+  <include file="$(find uav_task_allocation)/launch/rviz_sim.launch">
+    <arg name="experiment" value="$(arg experiment)"/>
+    <arg name="rviz" value="$(arg rviz)"/>
+    <arg name="record" value="true"/>
+    <arg name="duration" value="$(arg duration)"/>
+  </include>
+</launch>
