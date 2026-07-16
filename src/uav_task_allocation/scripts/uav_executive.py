@@ -29,6 +29,10 @@ def norm3(vector):
     return math.sqrt(vector[0] * vector[0] + vector[1] * vector[1] + vector[2] * vector[2])
 
 
+def norm2(vector):
+    return math.sqrt(vector[0] * vector[0] + vector[1] * vector[1])
+
+
 def default_regions():
     return {
         "frame_id": "map",
@@ -51,6 +55,9 @@ def default_uavs():
         "update_rate": 20.0,
         "low_battery_threshold": 0.30,
         "waypoint_tolerance": 1.2,
+        "safety_distance": 5.0,
+        "separation_gain": 2.0,
+        "pose_timeout": 1.0,
         "battery_drain_per_meter": 0.00012,
         "battery_drain_per_second": 0.000015,
         "uavs": [
@@ -87,6 +94,9 @@ class UavExecutive:
         self.update_rate = float(self.uav_config.get("update_rate", self.uav_config.get("setpoint_rate", 20.0)))
         self.low_battery_threshold = float(self.uav_config.get("low_battery_threshold", 0.30))
         self.waypoint_tolerance = float(self.uav_config.get("waypoint_tolerance", 1.2))
+        self.safety_distance = float(self.uav_config.get("safety_distance", 5.0))
+        self.separation_gain = float(self.uav_config.get("separation_gain", 2.0))
+        self.pose_timeout = float(self.uav_config.get("pose_timeout", 1.0))
         self.coverage_spacing = float(self.region_config.get("coverage_spacing", 8.0))
         self.battery_drain_per_meter = float(self.uav_config.get("battery_drain_per_meter", 0.00012))
         self.battery_drain_per_second = float(self.uav_config.get("battery_drain_per_second", 0.000015))
@@ -102,6 +112,8 @@ class UavExecutive:
         self.state = "WAIT"
         self.position = [self.home[0], self.home[1], self.home[2]]
         self.goal = [self.home[0], self.home[1], self.altitude]
+        self.heading = 0.0
+        self.other_poses = {}
         self.battery = 1.0
         self.current_region = -1
         self.target_region = -1
@@ -123,6 +135,12 @@ class UavExecutive:
 
         rospy.Subscriber("%s/task_assignment" % self.namespace, TaskAssignment, self.command_cb, queue_size=20)
         rospy.Subscriber("/experiment/event", String, self.event_cb, queue_size=10)
+        for cfg in self.uav_config.get("uavs", []):
+            other_id = cfg.get("id")
+            if other_id == self.uav_id:
+                continue
+            other_ns = cfg.get("namespace", "/" + other_id).rstrip("/")
+            rospy.Subscriber("%s/pose" % other_ns, PoseStamped, self.other_pose_cb, callback_args=other_id, queue_size=20)
 
         self.timer = rospy.Timer(rospy.Duration(1.0 / self.update_rate), self.step)
         rospy.loginfo("%s pure RViz executive started", self.uav_id)
@@ -148,6 +166,12 @@ class UavExecutive:
             self.forced_return = True
             self.set_state("RETURN")
             rospy.logwarn("%s received return event", self.uav_id)
+
+    def other_pose_cb(self, msg, uav_id):
+        self.other_poses[uav_id] = {
+            "stamp": msg.header.stamp if msg.header.stamp != rospy.Time(0) else rospy.Time.now(),
+            "position": [msg.pose.position.x, msg.pose.position.y, msg.pose.position.z],
+        }
 
     def command_cb(self, msg):
         if msg.uav_id and msg.uav_id != self.uav_id:
@@ -212,24 +236,93 @@ class UavExecutive:
         msg.pose.position.x = xyz[0]
         msg.pose.position.y = xyz[1]
         msg.pose.position.z = xyz[2]
-        msg.pose.orientation.w = 1.0
+        half_yaw = 0.5 * self.heading
+        msg.pose.orientation.z = math.sin(half_yaw)
+        msg.pose.orientation.w = math.cos(half_yaw)
         return msg
 
     def reached(self, target, tolerance=None):
         tolerance = self.waypoint_tolerance if tolerance is None else tolerance
         return norm3([self.position[0] - target[0], self.position[1] - target[1], self.position[2] - target[2]]) <= tolerance
 
-    def move_toward_goal(self, dt):
+    def fallback_separation_unit(self, other_id):
+        seed = sum(ord(char) for char in (self.uav_id + other_id))
+        angle = (seed % 360) * math.pi / 180.0
+        return math.cos(angle), math.sin(angle)
+
+    def fresh_neighbors(self):
+        now = rospy.Time.now()
+        neighbors = []
+        for other_id, data in self.other_poses.items():
+            if (now - data["stamp"]).to_sec() <= self.pose_timeout:
+                neighbors.append((other_id, data["position"]))
+        return neighbors
+
+    def desired_velocity(self, dt):
         delta = [self.goal[0] - self.position[0], self.goal[1] - self.position[1], self.goal[2] - self.position[2]]
         distance = norm3(delta)
         if distance < 1e-6:
-            return 0.0
-        step = min(distance, self.cruise_speed * dt)
-        scale = step / distance
-        self.position[0] += delta[0] * scale
-        self.position[1] += delta[1] * scale
-        self.position[2] += delta[2] * scale
-        return step
+            return [0.0, 0.0, 0.0]
+        speed = min(self.cruise_speed, distance / max(dt, 1e-3))
+        return [delta[0] / distance * speed, delta[1] / distance * speed, delta[2] / distance * speed]
+
+    def apply_soft_separation(self, velocity):
+        vx, vy, vz = velocity
+        for other_id, other in self.fresh_neighbors():
+            away = [self.position[0] - other[0], self.position[1] - other[1]]
+            distance = norm2(away)
+            if distance >= self.safety_distance:
+                continue
+
+            if distance < 1e-6:
+                ux, uy = self.fallback_separation_unit(other_id)
+                distance = 1e-6
+            else:
+                ux, uy = away[0] / distance, away[1] / distance
+
+            inward = vx * ux + vy * uy
+            if inward < 0.0:
+                vx -= inward * ux
+                vy -= inward * uy
+
+            strength = (self.safety_distance - distance) / max(self.safety_distance, 1e-6)
+            repulse = self.cruise_speed * self.separation_gain * (0.25 + strength)
+            vx += repulse * ux
+            vy += repulse * uy
+
+        horizontal_speed = norm2([vx, vy])
+        max_speed = self.cruise_speed * max(1.0, self.separation_gain)
+        if horizontal_speed > max_speed:
+            scale = max_speed / horizontal_speed
+            vx *= scale
+            vy *= scale
+        return [vx, vy, vz]
+
+    def enforce_hard_separation(self):
+        for other_id, other in self.fresh_neighbors():
+            away = [self.position[0] - other[0], self.position[1] - other[1]]
+            distance = norm2(away)
+            if distance >= self.safety_distance:
+                continue
+            if distance < 1e-6:
+                ux, uy = self.fallback_separation_unit(other_id)
+            else:
+                ux, uy = away[0] / distance, away[1] / distance
+            target_distance = self.safety_distance + 0.05
+            self.position[0] = other[0] + ux * target_distance
+            self.position[1] = other[1] + uy * target_distance
+
+    def move_toward_goal(self, dt):
+        previous = list(self.position)
+        velocity = self.apply_soft_separation(self.desired_velocity(dt))
+        self.position[0] += velocity[0] * dt
+        self.position[1] += velocity[1] * dt
+        self.position[2] += velocity[2] * dt
+        self.enforce_hard_separation()
+        horizontal_speed = norm2([velocity[0], velocity[1]])
+        if horizontal_speed > 0.05:
+            self.heading = math.atan2(velocity[1], velocity[0])
+        return norm3([self.position[0] - previous[0], self.position[1] - previous[1], self.position[2] - previous[2]])
 
     def start_transit(self, region_id):
         center = self.region_center(region_id)

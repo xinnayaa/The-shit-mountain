@@ -1,6 +1,13 @@
 # game-uvs 多无人机动态区域任务分配 RViz 仿真
 
-该工作空间实现了一个基于人口博弈思想的多无人机动态区域巡逻任务分配系统，面向 Ubuntu 20.04 + ROS Noetic + RViz。系统不依赖 Gazebo、PX4 或 MAVROS，三架无人机由 `uav_executive.py` 使用简化运动学模型在 RViz 中仿真。
+该工作空间包含两套入口：
+
+```text
+1. Park/Zhong/Leonard ICRA 2021 严格复现实验
+2. 多无人机区域巡逻 RViz 迁移仿真
+```
+
+严格复现实验不引入 UAV 距离、电量、安全距离等工程项，而是按论文的 40 机器人、4 个 trash patches、Poisson clock 和原始消费函数运行。RViz 迁移仿真用于展示三架无人机区域巡逻任务分配。
 
 ## 构建
 
@@ -12,7 +19,7 @@ source devel/setup.bash
 
 ## 启动 RViz 仿真
 
-```bash
+```
 roslaunch uav_task_allocation rviz_sim.launch experiment:=uniform rviz:=true
 ```
 
@@ -120,3 +127,69 @@ P(i -> j) = rho * max(p_j - p_i, 0)
 ```
 
 同时保留最短驻留 30 秒、切换冷却 20 秒、低于 30% 电量返航、飞行中保存 pending task 等工程约束。
+
+RViz 中的无人机使用组合四旋翼模型显示：机身、X 型机臂、四个旋翼、朝向箭头和安全距离圈。默认机间安全距离为 5 m，可在 `src/uav_task_allocation/config/uavs.yaml` 中调整：
+
+```yaml
+safety_distance: 5.0
+separation_gain: 2.0
+pose_timeout: 1.0
+```
+
+## Park/Zhong/Leonard 2021 严格复现
+
+配置文件：
+
+```text
+src/uav_task_allocation/config/park2021.yaml
+```
+
+运行全部 Fig.4 和 Fig.5 实验：
+
+```bash
+rosrun uav_task_allocation park2021_reproduction.py --experiment all
+```
+
+只运行单个实验：
+
+```bash
+rosrun uav_task_allocation park2021_reproduction.py --experiment fig4a_transient_growth
+```
+
+输出目录：
+
+```text
+src/uav_task_allocation/results/park2021/
+```
+
+严格复现模式使用论文中的模型：
+
+```text
+qdot_i(t) = -F_i(q_i(t), x_i(t)) + w_i
+F_i(q_i, x_i) = R_i * tanh(alpha_i*q_i/2) * x_i^beta_i
+p_i(t) = q_i(t) + nu * (-F_i(gamma*, x_i(t)) + w_i)
+P(i -> j) = rho * [p_j - p_i]^+
+```
+
+默认论文参数：
+
+```text
+N = 40
+M = 4
+R_i = 3.44
+alpha_i = 0.036
+beta_i = 0.91
+lambda = 8 s
+rho = 1/600
+```
+
+实验对应关系：
+
+```text
+fig4a_transient_growth   w1 在 500-600 s 从 0.5 突增到 5.0
+fig4b_permanent_growth   w1 在 500 s 后从 0.5 变为 1.0
+fig4c_robot_failure      15/40 个机器人在 500-1500 s 失效
+fig5a_nu_0               nu = 0
+fig5b_nu_40              nu = 40
+fig5c_nu_800             nu = 800
+```

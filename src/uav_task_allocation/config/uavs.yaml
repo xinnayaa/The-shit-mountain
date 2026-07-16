@@ -5,6 +5,9 @@ update_rate: 20.0
 low_battery_threshold: 0.30
 home_radius: 1.0
 waypoint_tolerance: 1.2
+safety_distance: 5.0
+separation_gain: 2.0
+pose_timeout: 1.0
 battery_drain_per_meter: 0.00012
 battery_drain_per_second: 0.000015
 uavs:

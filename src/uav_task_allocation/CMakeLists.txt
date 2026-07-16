@@ -40,5 +40,6 @@ catkin_install_python(PROGRAMS
   scripts/rviz_markers.py
   scripts/run_experiment.py
   scripts/plot_results.py
+  scripts/park2021_reproduction.py
   DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
 )

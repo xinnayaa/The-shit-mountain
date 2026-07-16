@@ -1,0 +1,86 @@
+paper:
+  title: Multi-Robot Task Allocation Games in Dynamically Changing Environments
+  authors: Park, Zhong, Leonard
+  conference: ICRA 2021
+
+model:
+  robot_count: 40
+  task_count: 4
+  # Paper Example 1 / Fig. 2 fitted aggregate consumption model:
+  # F_i(q_i, x_i) = R_i * (exp(alpha_i*q_i)-1)/(exp(alpha_i*q_i)+1) * x_i^beta_i
+  # Numerically this is R_i * tanh(alpha_i*q_i/2) * x_i^beta_i.
+  R: [3.44, 3.44, 3.44, 3.44]
+  alpha: [0.036, 0.036, 0.036, 0.036]
+  beta: [0.91, 0.91, 0.91, 0.91]
+  poisson_clock_mean: 8.0
+  rho: 0.0016666666666666668
+  dt: 0.1
+  random_seed: 21
+  arrival_mode: poisson
+  max_q: 1000.0
+
+experiments:
+  fig4a_transient_growth:
+    figure: 4a
+    duration: 2000.0
+    nu: 0.0
+    q0: [0.0, 0.0, 0.0, 0.0]
+    x0: [0.25, 0.25, 0.25, 0.25]
+    w: [0.5, 0.5, 0.5, 0.5]
+    growth_events:
+      - start: 500.0
+        end: 600.0
+        patch: 1
+        value: 5.0
+    failures: []
+  fig4b_permanent_growth:
+    figure: 4b
+    duration: 2000.0
+    nu: 0.0
+    q0: [0.0, 0.0, 0.0, 0.0]
+    x0: [0.25, 0.25, 0.25, 0.25]
+    w: [0.5, 0.5, 0.5, 0.5]
+    growth_events:
+      - start: 500.0
+        patch: 1
+        value: 1.0
+    failures: []
+  fig4c_robot_failure:
+    figure: 4c
+    duration: 2000.0
+    nu: 0.0
+    q0: [0.0, 0.0, 0.0, 0.0]
+    x0: [0.25, 0.25, 0.25, 0.25]
+    w: [0.5, 0.5, 0.5, 0.5]
+    growth_events: []
+    failures:
+      - start: 500.0
+        end: 1500.0
+        robot_count: 15
+  fig5a_nu_0:
+    figure: 5a
+    duration: 1000.0
+    nu: 0.0
+    q0: [100.0, 200.0, 300.0, 400.0]
+    x0: [0.25, 0.25, 0.25, 0.25]
+    w: [1.0, 0.5, 0.33, 0.25]
+    growth_events: []
+    failures: []
+  fig5b_nu_40:
+    figure: 5b
+    duration: 1000.0
+    nu: 40.0
+    q0: [100.0, 200.0, 300.0, 400.0]
+    x0: [0.25, 0.25, 0.25, 0.25]
+    w: [1.0, 0.5, 0.33, 0.25]
+    growth_events: []
+    failures: []
+  fig5c_nu_800:
+    figure: 5c
+    duration: 1000.0
+    nu: 800.0
+    q0: [100.0, 200.0, 300.0, 400.0]
+    x0: [0.25, 0.25, 0.25, 0.25]
+    w: [1.0, 0.5, 0.33, 0.25]
+    growth_events: []
+    failures: []

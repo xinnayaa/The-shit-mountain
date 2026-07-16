@@ -1,0 +1,52 @@
+{
+  "configurations": [
+    {
+      "browse": {
+        "databaseFilename": "${default}",
+        "limitSymbolsToIncludedHeaders": false
+      },
+      "includePath": [
+        "/home/lily_he/game-uvs/devel/include/**",
+        "/home/lily_he/catkin_ws/devel/include/**",
+        "/home/lily_he/ego-planner/devel/include/**",
+        "/opt/ros/noetic/include/**",
+        "/home/lily_he/catkin_ws/src/art_pkg/include/**",
+        "/home/lily_he/ego-planner/src/planner/bspline_opt/include/**",
+        "/home/lily_he/ego-planner/src/planner/plan_manage/include/**",
+        "/home/lily_he/catkin_ws/src/imu_pkg/include/**",
+        "/home/lily_he/catkin_ws/src/lidar_pkg/include/**",
+        "/home/lily_he/catkin_ws/src/map_pkg/include/**",
+        "/home/lily_he/ego-planner/src/uav_simulator/mockamap/include/**",
+        "/home/lily_he/ego-planner/src/uav_simulator/Utils/multi_map_server/include/**",
+        "/home/lily_he/catkin_ws/src/nav_pkg/include/**",
+        "/home/lily_he/catkin_ws/src/offboard_pkg/include/**",
+        "/home/lily_he/ego-planner/src/planner/path_searching/include/**",
+        "/home/lily_he/ego-planner/src/planner/plan_env/include/**",
+        "/home/lily_he/ego-planner/src/uav_simulator/Utils/pose_utils/include/**",
+        "/home/lily_he/catkin_ws/src/qq_msgs/include/**",
+        "/home/lily_he/ego-planner/src/uav_simulator/Utils/quadrotor_msgs/include/**",
+        "/home/lily_he/catkin_ws/src/slam_pkg/include/**",
+        "/home/lily_he/ego-planner/src/uav_simulator/so3_control/include/**",
+        "/home/lily_he/ego-planner/src/uav_simulator/so3_quadrotor_simulator/include/**",
+        "/home/lily_he/catkin_ws/src/ssr_pkg/include/**",
+        "/home/lily_he/catkin_ws/src/code_ping/Formation_control/src/swarm_ros_bridge/include/**",
+        "/home/lily_he/ego-planner/src/planner/traj_utils/include/**",
+        "/home/lily_he/catkin_ws/src/ros_tutorials/turtlesim/include/**",
+        "/home/lily_he/ego-planner/src/uav_simulator/Utils/uav_utils/include/**",
+        "/home/lily_he/catkin_ws/src/waterplus_map_tools/include/**",
+        "/home/lily_he/catkin_ws/src/wel_pkg/include/**",
+        "/home/lily_he/catkin_ws/src/wpb_home/wpb_home_bringup/include/**",
+        "/home/lily_he/catkin_ws/src/wpb_home/wpb_home_tutorials/include/**",
+        "/home/lily_he/catkin_ws/src/wpb_home/wpbh_local_planner/include/**",
+        "/home/lily_he/catkin_ws/src/wpr_simulation/include/**",
+        "/usr/include/**"
+      ],
+      "name": "ROS",
+      "intelliSenseMode": "gcc-x64",
+      "compilerPath": "/usr/bin/gcc",
+      "cStandard": "gnu11",
+      "cppStandard": "c++14"
+    }
+  ],
+  "version": 4
+}

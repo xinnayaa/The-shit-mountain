@@ -8,3 +8,6 @@ __pycache__/
 src/uav_task_allocation/results/*.csv
 src/uav_task_allocation/results/*.png
 src/uav_task_allocation/results/*.txt
+src/uav_task_allocation/results/**/*.csv
+src/uav_task_allocation/results/**/*.png
+src/uav_task_allocation/results/**/*.txt

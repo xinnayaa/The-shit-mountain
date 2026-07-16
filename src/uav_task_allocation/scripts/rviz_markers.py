@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import math
 import os
 from copy import deepcopy
 
@@ -21,6 +22,7 @@ def load_yaml(path, fallback):
 
 def default_uavs():
     return {
+        "safety_distance": 5.0,
         "uavs": [
             {"id": "uav1", "namespace": "/uav1"},
             {"id": "uav2", "namespace": "/uav2"},
@@ -46,6 +48,24 @@ def color(r, g, b, a=1.0):
     return c
 
 
+def yaw_from_pose(pose):
+    q = pose.orientation
+    siny_cosp = 2.0 * (q.w * q.z + q.x * q.y)
+    cosy_cosp = 1.0 - 2.0 * (q.y * q.y + q.z * q.z)
+    return math.atan2(siny_cosp, cosy_cosp)
+
+
+def offset_point(pose, dx, dy, dz):
+    yaw = yaw_from_pose(pose)
+    c = math.cos(yaw)
+    s = math.sin(yaw)
+    return point_xyz(
+        pose.position.x + dx * c - dy * s,
+        pose.position.y + dx * s + dy * c,
+        pose.position.z + dz,
+    )
+
+
 class RvizMarkers:
     def __init__(self):
         rospy.init_node("rviz_markers")
@@ -58,6 +78,7 @@ class RvizMarkers:
         self.q_max = float(rospy.get_param("~q_max", 10.0))
         self.publish_rate = float(rospy.get_param("~publish_rate", 5.0))
         self.max_traj_points = int(rospy.get_param("~max_traj_points", 800))
+        self.safety_distance = float(self.uav_config.get("safety_distance", 5.0))
 
         self.regions = {}
         self.uav_status = {}
@@ -168,35 +189,82 @@ class RvizMarkers:
 
     def add_uav_model(self, markers, next_id, uav_id, pose):
         uav_color = self.uav_colors.get(uav_id, color(0.2, 0.7, 1.0, 1.0))
-        body = self.make_marker(next_id, "uav_body", Marker.SPHERE)
+
+        body = self.make_marker(next_id, "uav_body", Marker.CUBE)
         next_id += 1
         body.pose = pose
-        body.scale.x = 1.4
-        body.scale.y = 1.4
-        body.scale.z = 0.45
+        body.scale.x = 1.7
+        body.scale.y = 0.62
+        body.scale.z = 0.35
         body.color = uav_color
         markers.append(body)
 
         arms = self.make_marker(next_id, "uav_arms", Marker.LINE_LIST)
         next_id += 1
-        arms.scale.x = 0.18
+        arms.scale.x = 0.16
         arms.color = uav_color
-        x = pose.position.x
-        y = pose.position.y
-        z = pose.position.z
         arms.points = [
-            point_xyz(x - 1.6, y, z),
-            point_xyz(x + 1.6, y, z),
-            point_xyz(x, y - 1.6, z),
-            point_xyz(x, y + 1.6, z),
+            offset_point(pose, -1.45, -1.45, 0.0),
+            offset_point(pose, 1.45, 1.45, 0.0),
+            offset_point(pose, -1.45, 1.45, 0.0),
+            offset_point(pose, 1.45, -1.45, 0.0),
         ]
         markers.append(arms)
 
+        for dx, dy in [(-1.55, -1.55), (1.55, 1.55), (-1.55, 1.55), (1.55, -1.55)]:
+            rotor = self.make_marker(next_id, "uav_rotor", Marker.CYLINDER)
+            next_id += 1
+            rotor.pose.position = offset_point(pose, dx, dy, 0.02)
+            rotor.pose.orientation.w = 1.0
+            rotor.scale.x = 0.9
+            rotor.scale.y = 0.9
+            rotor.scale.z = 0.08
+            rotor.color = color(0.03, 0.03, 0.04, 0.88)
+            markers.append(rotor)
+
+            hub = self.make_marker(next_id, "uav_rotor_hub", Marker.SPHERE)
+            next_id += 1
+            hub.pose.position = offset_point(pose, dx, dy, 0.10)
+            hub.pose.orientation.w = 1.0
+            hub.scale.x = 0.22
+            hub.scale.y = 0.22
+            hub.scale.z = 0.16
+            hub.color = uav_color
+            markers.append(hub)
+
+        nose = self.make_marker(next_id, "uav_nose", Marker.ARROW)
+        next_id += 1
+        nose.points = [
+            offset_point(pose, 0.65, 0.0, 0.18),
+            offset_point(pose, 2.25, 0.0, 0.18),
+        ]
+        nose.scale.x = 0.16
+        nose.scale.y = 0.35
+        nose.scale.z = 0.35
+        nose.color = color(1.0, 0.95, 0.25, 1.0)
+        markers.append(nose)
+
+        safety = self.make_marker(next_id, "uav_safety_distance", Marker.LINE_STRIP)
+        next_id += 1
+        safety.scale.x = 0.08
+        safety.color = color(0.35, 0.95, 1.0, 0.55)
+        safety.points = []
+        for step in range(49):
+            angle = 2.0 * math.pi * float(step) / 48.0
+            safety.points.append(
+                point_xyz(
+                    pose.position.x + self.safety_distance * math.cos(angle),
+                    pose.position.y + self.safety_distance * math.sin(angle),
+                    pose.position.z - 0.45,
+                )
+            )
+        markers.append(safety)
+
         label = self.make_marker(next_id, "uav_label", Marker.TEXT_VIEW_FACING)
         next_id += 1
-        label.pose.position.x = x
-        label.pose.position.y = y
-        label.pose.position.z = z + 1.8
+        label.pose.position.x = pose.position.x
+        label.pose.position.y = pose.position.y
+        label.pose.position.z = pose.position.z + 2.0
         label.scale.z = 1.2
         label.color = color(1.0, 1.0, 1.0, 1.0)
         status = self.uav_status.get(uav_id)
