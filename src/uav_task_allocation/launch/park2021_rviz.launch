@@ -1,0 +1,16 @@
+<launch>
+  <arg name="experiment" default="fig4a_transient_growth"/>
+  <arg name="rviz" default="true"/>
+  <arg name="time_scale" default="20.0"/>
+  <arg name="auto_shutdown" default="false"/>
+  <arg name="config" default="$(find uav_task_allocation)/config/park2021.yaml"/>
+
+  <node pkg="uav_task_allocation" type="park2021_rviz_sim.py" name="park2021_rviz_sim" output="screen">
+    <param name="config" value="$(arg config)"/>
+    <param name="experiment" value="$(arg experiment)"/>
+    <param name="time_scale" value="$(arg time_scale)"/>
+    <param name="auto_shutdown" value="$(arg auto_shutdown)"/>
+  </node>
+
+  <node pkg="rviz" type="rviz" name="rviz" args="-d $(find uav_task_allocation)/rviz/park2021.rviz" output="screen" if="$(arg rviz)"/>
+</launch>

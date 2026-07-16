@@ -193,3 +193,33 @@ fig5a_nu_0               nu = 0
 fig5b_nu_40              nu = 40
 fig5c_nu_800             nu = 800
 ```
+
+### 文献原场景 RViz 仿真
+
+启动 40 个地面机器人垃圾收集场景的 RViz 可视化：
+
+```bash
+roslaunch uav_task_allocation park2021_rviz.launch experiment:=fig4a_transient_growth
+```
+
+可视化内容：
+
+```text
+4 个 trash patches
+4 个 dumpster areas
+40 个地面机器人
+trash cubes
+patch q_i、x_i、w_i 文本
+机器人任务分配颜色
+失效机器人红色叉号
+```
+
+可切换论文实验：
+
+```bash
+roslaunch uav_task_allocation park2021_rviz.launch experiment:=fig4b_permanent_growth
+roslaunch uav_task_allocation park2021_rviz.launch experiment:=fig4c_robot_failure
+roslaunch uav_task_allocation park2021_rviz.launch experiment:=fig5b_nu_40
+```
+
+默认 `time_scale:=20.0`，即论文时间加速 20 倍播放；例如 2000 s 实验大约 100 s 看完。算法内部仍按论文模型、Poisson clock 和修正协议推进。
